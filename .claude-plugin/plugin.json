@@ -1,0 +1,12 @@
+{
+  "name": "hk-cockpit",
+  "displayName": "Cockpit",
+  "version": "0.1.0",
+  "description": "Branche un agent sur le serveur MCP du cockpit et lui donne les gestes du quotidien : s'accueillir, se mettre au fait d'une portée, consigner une observation, déposer un livrable. Aucune donnée n'est embarquée : tout vient des outils.",
+  "author": {
+    "name": "hoko-team",
+    "url": "https://github.com/hoko-team"
+  },
+  "repository": "https://github.com/hoko-team/cockpit",
+  "keywords": ["mcp", "oauth", "knowledge", "onboarding"]
+}

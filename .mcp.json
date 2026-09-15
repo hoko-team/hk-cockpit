@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cockpit": {
+      "type": "http",
+      "url": "${COCKPIT_MCP_URL:-https://cockpit.hoko.team/api/mcp}"
+    }
+  }
+}
