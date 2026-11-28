@@ -1,6 +1,6 @@
 ---
 name: hk-livrable
-description: Produire un livrable dans une portée et le déposer pour relecture. Relève les conventions déjà en usage dans la portée plutôt que d'en inventer, fait valider les chemins et les contenus, puis appelle write_document ou propose_deliverable. Prend la portée en argument.
+description: Produire un livrable dans une portée et le déposer pour relecture. Relève les conventions déjà en usage dans la portée plutôt que d'en inventer, fait valider les chemins et les contenus, puis appelle write_document, edit_document ou propose_deliverable. Prend la portée en argument.
 argument-hint: "[domain:slug ou project:slug] [ce qu'il faut produire]"
 ---
 
@@ -18,7 +18,7 @@ accord.
 `contributor` au minimum.
 
 Le rang décide aussi de ce qui se passe ensuite, et ce choix n'est pas le vôtre.
-Pour `write_document`, le rang `lead` écrit directement ; en dessous, l'écriture
+Pour `write_document` et `edit_document`, le rang `lead` écrit directement ; en dessous, l'écriture
 se dépose en proposition à relire. N'annoncez pas l'un plutôt que l'autre : dites
 que le serveur tranchera, et rapportez ce qu'il a fait.
 
@@ -60,6 +60,19 @@ vous savez lequel. Ce que vous n'avez pas lu ne se comble pas : cela se signale.
 `content`, et `message`, une phrase qui dit ce que l'écriture change et qui
 servira de message de commit.
 
+**`edit_document`** pour retoucher un document existant sans le réécrire : cocher
+une case, corriger un montant, retirer une ligne. `edits` est une liste de
+remplacements `{ old_text, new_text }`, appliqués dans l'ordre ; chaque
+`old_text` est recopié exactement et n'apparaît qu'une fois, sinon rien n'est
+écrit. C'est l'outil par défaut dès qu'un document existe : recopier un document
+entier pour changer dix lignes, c'est risquer d'en perdre une sans que rien ne le
+signale.
+
+Dans les deux cas, passez en `base_version` la `version` que `read_document` a
+rendue. Un refus `GIT_BASE_VERSION_STALE` veut dire que quelqu'un a modifié le
+document depuis votre lecture : relisez-le, puis réappliquez. N'écrivez jamais
+par-dessus.
+
 La portée est nommée explicitement, alors que la lecture s'en passe. C'est
 voulu : laisser le chemin désigner la portée reviendrait à écrire dans un dossier
 parce qu'un chemin y ressemblait. Écrire quelque part, cela se veut.
@@ -92,7 +105,7 @@ Cette validation est donc le seul endroit où l'erreur coûte encore peu.
 
 Une écriture directe rend la version écrite. Une proposition rend en plus le nom
 de la branche ouverte et le numéro de la demande de fusion. Le nom de branche a
-une forme fixe — `cockpit/<auteur>/<portée>/<huit caractères>` — et il est le seul
+une forme fixe, `cockpit/<auteur>/<portée>/<huit caractères>`, et il est le seul
 repère que la personne pourra citer : rapportez-le tel quel, avec le numéro.
 
 Rien n'est fusionné, rien n'est envoyé. Dites-le, même quand le serveur le dit

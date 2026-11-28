@@ -49,6 +49,11 @@ ne lisez pas ces documents de vous-même, la personne décidera.
 Un document que la personne n'a pas le droit de lire est absent du brief, sans
 mention. C'est délibéré, il n'y a rien à chercher.
 
+Le brief peut porter une ligne sur le temps passé : rien n'a été déclaré sur les
+deux derniers jours ouvrés alors que des étapes sont en cours. Relayez-la telle
+quelle, et proposez `get_timesheet` pour voir la semaine puis `log_time` pour
+combler les jours vides, avec ce que la personne vous dit.
+
 ## Ce qu'il faut rendre
 
 En français, court, dans cet ordre :

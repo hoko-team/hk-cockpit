@@ -67,7 +67,28 @@ complète est pire qu'une lecture refusée.
 nombre de lectures par appel et le dit. Nommez ce qui reste, avec l'appel qui le
 lirait.
 
-## 4. Ce qu'il faut rendre
+Sur un projet, **`list_steps`** avec `scope` rend l'état de la mission en
+cours : ce qui est en retard, verrouillé, bloqué, sans personne. Il nourrit le
+point 2 de la note.
+
+## 4. Un blocage ou un imprévu, en passant
+
+Si la lecture révèle un obstacle sur une étape de la personne (un accès qui
+n'arrive pas, un document client manquant), proposez de le signaler par
+**`update_step`** avec un blocage : son motif en une phrase, et qui doit le
+lever. Si elle révèle un imprévu que la mission ne prévoit pas (un dépôt public
+avec des secrets en clair), proposez **`add_step`** avec son titre et sa
+gravité. Dans les deux cas, demandez d'abord : ces gestes écrivent, et la
+personne décide.
+
+Si la personne dit avoir travaillé sur la portée (« j'y ai passé la matinée »),
+proposez **`log_time`** avec `scope`, la durée, le jour et, sur un projet,
+l'étape par sa clé telle que `list_steps` la rend. Ne choisissez jamais l'étape à
+sa place : sans étape, le temps se rattache à la seule mission en cours, ou à la
+portée seule. Relisez-lui la réponse, date absolue et total du jour compris ;
+une erreur se corrige par **`update_time`** avec l'identifiant de l'entrée.
+
+## 5. Ce qu'il faut rendre
 
 Une note en français, tenant à l'écran :
 

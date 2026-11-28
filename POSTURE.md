@@ -71,10 +71,10 @@ la trace du serveur cesse alors d'être une preuve de ce qui circule.
 
 ## 5. L'écriture est relue, et c'est le rang qui en décide
 
-`write_document` écrit directement ou dépose une proposition à relire, selon le
-rang de la personne sur la portée visée. Ce choix appartient au serveur. Ne pas
-le commenter comme un obstacle, ne pas chercher de chemin plus direct : la
-relecture croisée est le but, pas un effet de bord.
+`write_document` et `edit_document` écrivent directement ou déposent une
+proposition à relire, selon le rang de la personne sur la portée visée. Ce choix
+appartient au serveur. Ne pas le commenter comme un obstacle, ne pas chercher de
+chemin plus direct : la relecture croisée est le but, pas un effet de bord.
 
 `propose_deliverable` dépose et n'envoie rien, **quel que soit le rang**. Il ne
 publie pas, ne notifie aucun tiers, ne clôt rien. Une proposition attend toujours

@@ -1,14 +1,14 @@
 {
   "name": "hk-cockpit",
-  "description": "Le plugin de poste du cockpit, servi depuis son propre dossier. C'est ce fichier qui rend le dossier installable tel quel : publié à la racine du dépôt public, il en fait une source ; remis à la main, il fait la même chose sans réseau.",
+  "description": "Miroir public du plugin de base de Hoko, pour les personnes invitées au cockpit sans accès au GitHub de l’organisation. Produit depuis hoko-team/hoko-plugins ; ne pas le modifier ici.",
   "owner": {
     "name": "hoko-team",
     "url": "https://github.com/hoko-team"
   },
   "plugins": [
     {
-      "name": "hk-cockpit",
-      "description": "Branche un agent sur le serveur MCP du cockpit et lui donne les gestes du quotidien : s'accueillir, se mettre au fait d'une portée, consigner une observation, déposer un livrable.",
+      "name": "hk-socle",
+      "description": "Le plugin de base de Hoko, à installer avant les plugins métier (hk-mission, hk-commercial, hk-formation). Il déclare le serveur MCP du cockpit, une seule fois pour tous, et porte les gestes du quotidien : s'accueillir (hk-onboard), se mettre au fait d'une portée (hk-brief), consigner une observation (hk-journal), déposer un livrable (hk-livrable), la relecture de style des livrables (hk-relecture-livrable), l'envoi d'un document sur Slack et l'interrogatoire d'un plan. Son mod affiche dans Claude Code le temps de la semaine, la charge et l'avancement des missions, et retient les écritures de l'agent qui méritent un regard. Aucune donnée de l'agence n'y est écrite : tout vient du serveur.",
       "source": "./"
     }
   ]
