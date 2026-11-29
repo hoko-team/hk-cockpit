@@ -30,11 +30,22 @@ export function rappel(args: {
   semaine: Semaine | null
   dureeMs: number
   portee: string | null
+  /**
+   * Le mod a déjà proposé ce temps au cockpit (lot C) : le rappel envoie le
+   * confirmer, pas le déclarer, sans quoi il compterait deux fois.
+   */
+  propose?: boolean
 }): string | null {
   const { semaine, dureeMs, portee } = args
   if (semaine === null || !semaine.aujourdhuiVide || dureeMs < SEUIL_RAPPEL_MS) return null
   const duree = dureeLisible(dureeMs)
   const ou = portee === null ? '' : ` sur ${portee}`
+  if (args.propose === true) {
+    return (
+      `⏱ ${duree} de session${ou} : ce temps est proposé au cockpit. ` +
+      'Confirmez-le dans Mon temps plutôt que de le déclarer.'
+    )
+  }
   return (
     `⏱ ${duree} de session${ou}, rien de déclaré aujourd’hui. ` +
     `Dites par exemple : « déclare ${duree}${ou} »`

@@ -4,6 +4,15 @@ import type { EngineInterface, Register, ToolCallArgs } from 'claude-code'
 import type { Charge, Mission, Semaine, VueMission } from '../types'
 import { etapeDesignee, gardeAssignation, gardeReleve, gardeTemps } from './garde'
 import { lireCharge, lireMissions, lireSemaine, lundiDe, repartir } from './parse'
+import {
+  aDeposer,
+  depotDe,
+  dossierDe,
+  marquerDeposees,
+  noter,
+  plagesVides,
+  proposition,
+} from './plages'
 import { rappel } from './rappel'
 import { OUTIL_COCKPIT } from './serveur'
 
@@ -19,8 +28,12 @@ import { OUTIL_COCKPIT } from './serveur'
  * dans la demande de permission habituelle ; la personne tranche.
  *
  * **Rien n'est embarqué.** Tout vient de trois lectures du serveur, sous
- * l'identité de la personne et dans la limite de ses portées. Le mod n'écrit
- * jamais.
+ * l'identité de la personne et dans la limite de ses portées.
+ *
+ * **Le mod n'écrit qu'une chose : des propositions de temps** (`plages.ts`).
+ * Il mesure les plages de travail avec l'agent et les dépose au cockpit par
+ * `propose_time`. Une proposition n'est pas du temps : la personne la confirme
+ * ou l'écarte dans Mon temps, et seule la confirmation déclare.
  */
 
 const PANNEAU_CHARGE = 'cockpit-charge'
@@ -43,6 +56,12 @@ const RELECTURE_SEMAINE_MS = 15 * 60 * 1000
 const LECTURES = new Set(['get_timesheet', 'get_workload', 'list_steps'])
 
 /**
+ * Et un dépôt, le seul appel d'écriture du mod : `propose_time` n'écrit que des
+ * propositions de la personne, à elle seule lisibles, qu'elle tranche ensuite.
+ */
+const DEPOTS = new Set(['propose_time'])
+
+/**
  * Les appels que le mod a lui-même en cours, par outil. Un appel du modèle ne
  * s'y trouve jamais : il suit le circuit normal des permissions, règles `ask`
  * comprises. Un appel du modèle simultané à une lecture du mod, sur le même
@@ -60,6 +79,8 @@ const porteeActive = atom({ plugin: 'hk-socle', key: 'porteeActive' } as const, 
 const rappelFait = atom({ plugin: 'hk-socle', key: 'rappelFait' } as const, false)
 const chargeTentee = atom({ plugin: 'hk-socle', key: 'chargeTentee' } as const, false)
 const dernierMessage = atom({ plugin: 'hk-socle', key: 'dernierMessage' } as const, null)
+const plages = atom({ plugin: 'hk-socle', key: 'plages' } as const, null)
+const depotEchoue = atom({ plugin: 'hk-socle', key: 'depotEchoue' } as const, false)
 
 // ---------------------------------------------------------------------------
 // Lecture
@@ -172,6 +193,68 @@ async function relireMission($: EngineInterface, portee: string): Promise<VueMis
   const vue = { portee, missions: lue }
   await update($, mission, () => vue)
   return vue
+}
+
+// ---------------------------------------------------------------------------
+// Les propositions de temps
+// ---------------------------------------------------------------------------
+
+/** Les dépôts se suivent : deux signes rapprochés ne déposent pas deux fois la même plage. */
+let fileDepots: Promise<void> = Promise.resolve()
+
+/** Une portée que `propose_time` accepte : un projet ou un pan de l'agence, jamais l'organisation. */
+function porteeDeTravail(portee: string | null): string | null {
+  return portee !== null && /^(project|domain):\S+$/.test(portee) ? portee : null
+}
+
+async function deposer($: EngineInterface, fin: boolean): Promise<void> {
+  const lues = await read($, plages)
+  if (lues === null) return
+  const maintenant = await $.clock.now()
+  const rangs = aDeposer(lues, maintenant, fin)
+  if (rangs.length === 0) return
+  const depot = await $.session.repo()
+  const contexte = {
+    session: lues.session,
+    depot: depotDe(depot?.remote ?? null),
+    dossier: dossierDe(depot?.root ?? (await $.session.cwd())),
+    portee: porteeDeTravail(await read($, porteeActive)),
+  }
+  try {
+    await appeler($, 'propose_time', {
+      proposals: rangs.map((rang) => proposition(lues.liste[rang]!, rang, contexte)),
+    })
+    await update($, plages, (courantes) =>
+      courantes === null || courantes.session !== lues.session
+        ? courantes
+        : marquerDeposees(courantes, rangs, maintenant),
+    )
+  } catch (cause) {
+    // Une fois par session : la panne se dit, sans répéter à chaque tour.
+    if (await read($, depotEchoue)) return
+    await update($, depotEchoue, () => true)
+    $.ui.toast(`Temps de travail non proposé au cockpit : ${court(raison(cause))}`)
+  }
+}
+
+/** Un signe d'activité : la plage s'allonge ou s'ouvre, puis ce qui est mûr part. */
+async function activite($: EngineInterface, tour: boolean, fin = false): Promise<void> {
+  const travail = fileDepots.then(async () => {
+    if (!fin) {
+      const session = await $.session.id()
+      const maintenant = await $.clock.now()
+      await update($, plages, (courantes) =>
+        noter(
+          courantes === null || courantes.session !== session ? plagesVides(session) : courantes,
+          maintenant,
+          tour,
+        ),
+      )
+    }
+    await deposer($, fin)
+  })
+  fileDepots = travail.catch(() => undefined)
+  return travail
 }
 
 // ---------------------------------------------------------------------------
@@ -354,7 +437,9 @@ export const register: Register = (on) => {
     const outil = OUTIL_COCKPIT.exec(nom)?.[1]
     if (outil === undefined) return next(e)
     // Une lecture du mod lui-même : autorisée, et seulement pendant son appel.
-    if (LECTURES.has(outil) && (appelsDuMod.get(nom) ?? 0) > 0) return { allow: true }
+    if ((LECTURES.has(outil) || DEPOTS.has(outil)) && (appelsDuMod.get(nom) ?? 0) > 0) {
+      return { allow: true }
+    }
 
     // Un appel du modèle : il garde ses règles, et passe d'abord par les gardes.
     const motif = await motifDeGarde($, outil, e)
@@ -371,6 +456,7 @@ export const register: Register = (on) => {
     const origine = (e as { origin?: { kind?: string } }).origin?.kind
     if (origine === 'composer' || origine === 'bridge' || origine === 'sdk') {
       await update($, dernierMessage, () => e.text)
+      void activite($, false)
     }
     return next(e)
   })
@@ -416,18 +502,28 @@ export const register: Register = (on) => {
   // conversation principale (un sous-agent porte un `agentId`).
   on('turn.complete', async ($, e, next) => {
     const fait = await next(e)
-    if (e.agentId !== undefined || (await read($, rappelFait))) return fait
+    if (e.agentId !== undefined) return fait
+    // Attendu : le rappel dit si ce temps est déjà proposé.
+    await activite($, true)
+    if (await read($, rappelFait)) return fait
     const debut = await read($, debutSession)
     if (debut === null) return fait
     const texte = rappel({
       semaine: await read($, semaine),
       dureeMs: (await $.clock.now()) - debut,
       portee: await read($, porteeActive),
+      propose: (await read($, plages))?.liste.some((plage) => plage.deposeMs !== null) ?? false,
     })
     if (texte === null) return fait
     await update($, rappelFait, () => true)
     $.ui.toast(texte, { timeoutMs: 15000 })
     return fait
+  })
+
+  // La fin de la session : ce qui reste à déposer part, plage en cours comprise.
+  on('session.end', async ($, e, next) => {
+    await activite($, false, true).catch(() => undefined)
+    return next(e)
   })
 
   on('command.run', { command: 'temps' }, async ($) => {

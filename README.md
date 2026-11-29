@@ -18,7 +18,7 @@ seule déclaration du serveur, une seule marketplace pour l'équipe.
 | `/hk-socle:hk-relecture-livrable` | Retire d'un livrable les tournures qui sonnent générées par IA, sans toucher au fond. Avec l'argument `consignes`, charge les consignes de rédaction à lire avant d'écrire |
 | `/hk-socle:hk-envoyer-slack` | Envoie un document ou un message à une personne ou un canal Slack, après contrôle d'anonymisation |
 | `/hk-socle:hk-interroger-plan` | Interroge sans relâche sur un plan ou une conception, une question à la fois, jusqu'à une compréhension partagée |
-| `hooks/` (le mod) | Temps de la semaine en ligne de statut, `/temps`, `/charge`, `/mission`, rappel de déclaration, garde-fous sur les écritures de l'agent (temps, assignation, relevé mensuel) |
+| `hooks/` (le mod) | Temps de la semaine en ligne de statut, `/temps`, `/charge`, `/mission`, rappel de déclaration, propositions de temps du travail avec l'agent, garde-fous sur les écritures de l'agent (temps, assignation, relevé mensuel) |
 | `POSTURE.md` | Comment se comporter avec l'outil, lu par les quatre gestes du cockpit. Rien sur l'organisation |
 
 ## Installer
@@ -149,6 +149,7 @@ vôtre, là où vous travaillez déjà :
 | `get_timesheet` | Votre semaine ou votre mois ; pour le responsable d'un projet, le réel de sa mission au prévu |
 | `submit_timesheet` | Envoyer votre mois (le précédent par défaut) à la validation : ses temps se verrouillent    |
 | `review_timesheet` | Pour un owner : les mois envoyés en attente, puis approuver, ou refuser avec un motif       |
+| `propose_time`  | Déposer du temps détecté en propositions, que vous confirmez ou écartez dans Mon temps        |
 
 **Dites-le comme vous le diriez.** « 2h30 sur le questionnaire hier » suffit : la
 durée s'écrit « 2h30 », « 2.5h », « 150m » ou « 0.5d », arrondie au quart d'heure
@@ -160,6 +161,16 @@ relisez-les avant de passer à autre chose.
 projet, le temps se rattache à la mission ; sinon, à la seule portée. Une note
 nomme une personne en prénom et initiale du nom : un nom complet connu y est
 ramené à cette forme avant d'être enregistré.
+
+**Du temps détecté, jamais déclaré seul.** Le mod propose au cockpit le temps
+passé à travailler avec l'agent (voir plus bas), et `propose_time` peut aussi
+déposer vos rendez-vous, lus dans l'agenda que votre agent connaît déjà. Une
+proposition n'est pas du temps : elle attend dans Mon temps, rubrique « À
+confirmer », que vous la confirmiez (avec la durée et la portée affichées, que
+vous pouvez corriger) ou que vous l'écartiez. Sa portée vient de la session,
+d'un lien que vos confirmations ont appris (ce dépôt va avec tel projet), ou du
+nom du projet lu dans le dépôt ou le titre ; sinon, vous la choisissez. Une
+proposition ne se lit que par vous.
 
 **Personne ne voit votre temps, sauf vous, le responsable de la portée et les
 fondateurs.** Un responsable qui consulte le temps de sa mission laisse une trace
@@ -187,15 +198,27 @@ ajouté sur claude.ai dont le nom finit par « Cockpit ».
 | `/mission project:<slug>` | L'avancement des missions en cours d'un projet : prérequis, étapes, retards, blocages                |
 | `/temps`                  | Relit votre temps tout de suite                                                                      |
 | Une notification          | Après une demi-heure de session, si rien n'est déclaré aujourd'hui : une fois, avec la phrase à dire |
+| Mon temps (cockpit)       | Vos plages de travail avec l'agent, proposées en temps à confirmer                                   |
 
 **Le rappel ne déclare rien à votre place.** Il propose une durée, arrondie au
 quart d'heure le plus proche, et la portée où vous avez travaillé. C'est vous qui
 demandez la déclaration, et vous corrigez la durée si elle ne colle pas.
 
-**Ces vues ne lisent que trois outils** : `get_timesheet`, `get_workload` et
-`list_steps`. Le plugin les autorise lui-même, et eux seuls, pour qu'une commande
-tapée ou la relecture du statut ne soient pas bloquées en mode auto. Il n'écrit
-jamais rien.
+**Le mod mesure vos plages de travail avec l'agent.** Une plage s'ouvre à votre
+premier message ou au premier tour de l'agent, et s'allonge à chaque signe
+d'activité ; une pause de plus de quinze minutes, ou minuit, la ferme. Le temps
+actif ne compte que les écarts rapprochés : l'agent qui travaille, vous qui le
+lisez. Dès dix minutes actives, la plage part au cockpit en proposition, nommée
+par le dépôt (`repo:<owner>/<nom>`) ou le dossier, et mise à jour au plus toutes
+les dix minutes tant qu'elle s'allonge ; ce qui reste part à la fin de la
+session. Le rappel, si une proposition est déjà partie, vous envoie la confirmer
+plutôt que la déclarer : sinon, le même temps compterait deux fois.
+
+**Le mod n'appelle que quatre outils de lui-même** : `get_timesheet`,
+`get_workload` et `list_steps` pour lire, `propose_time` pour déposer vos
+propositions. Le plugin les autorise lui-même, et eux seuls, pour qu'une
+commande tapée, la relecture du statut ou un dépôt ne soient pas bloqués en mode
+auto. Il ne déclare jamais de temps.
 
 **La charge se relit à la demande.** Chaque lecture de `get_workload` laisse une
 ligne par projet au journal d'accès : elle est lue une fois au démarrage, puis par
@@ -305,7 +328,7 @@ miroir public : il passe avant que quoi que ce soit ne soit préparé pour parti
 
 ```bash
 python3 -m unittest discover -s tests          # le détecteur de tournures
-claude plugin test .                           # le mod : gardes, rappel, lectures, nom du serveur
+claude plugin test .                           # le mod : gardes, rappel, plages, lectures, nom du serveur
 claude plugin validate .
 ```
 

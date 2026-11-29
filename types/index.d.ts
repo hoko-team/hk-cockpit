@@ -1,3 +1,19 @@
+/** Une plage de travail avec l'agent, en millisecondes depuis l'époque. */
+export type Plage = {
+  debut: number
+  fin: number
+  /** Le temps actif : la somme des écarts de moins de quinze minutes entre deux signes. */
+  actifMs: number
+  /** Les tours de l'agent terminés dans la plage. */
+  tours: number
+  /** Le temps actif au dernier dépôt, `null` tant qu'elle n'est pas déposée. */
+  deposeMs: number | null
+  deposeA: number | null
+}
+
+/** Les plages de la session, rangées par ordre ; leur rang fait leur identifiant au cockpit. */
+export type Plages = { session: string; liste: Plage[] }
+
 /** Ma semaine, lue par get_timesheet (mon propre temps : aucune ligne au journal d'accès). */
 export type Semaine = {
   titre: string
@@ -87,6 +103,10 @@ declare module 'claude-code' {
       chargeTentee: boolean
       /** Le dernier message tapé par la personne : une déclaration de temps se fait à sa demande. */
       dernierMessage: string | null
+      /** Les plages de travail avec l'agent, déposées en propositions de temps (lot C). */
+      plages: Plages | null
+      /** Un dépôt a échoué dans la session : il ne se dit qu'une fois. */
+      depotEchoue: boolean
     }
   }
 }
