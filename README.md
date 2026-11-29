@@ -18,7 +18,7 @@ seule déclaration du serveur, une seule marketplace pour l'équipe.
 | `/hk-socle:hk-relecture-livrable` | Retire d'un livrable les tournures qui sonnent générées par IA, sans toucher au fond. Avec l'argument `consignes`, charge les consignes de rédaction à lire avant d'écrire |
 | `/hk-socle:hk-envoyer-slack` | Envoie un document ou un message à une personne ou un canal Slack, après contrôle d'anonymisation |
 | `/hk-socle:hk-interroger-plan` | Interroge sans relâche sur un plan ou une conception, une question à la fois, jusqu'à une compréhension partagée |
-| `hooks/` (le mod) | Temps de la semaine en ligne de statut, `/temps`, `/charge`, `/mission`, rappel de déclaration, deux garde-fous sur les écritures de l'agent |
+| `hooks/` (le mod) | Temps de la semaine en ligne de statut, `/temps`, `/charge`, `/mission`, rappel de déclaration, garde-fous sur les écritures de l'agent (temps, assignation, relevé mensuel) |
 | `POSTURE.md` | Comment se comporter avec l'outil, lu par les quatre gestes du cockpit. Rien sur l'organisation |
 
 ## Installer
@@ -147,6 +147,8 @@ vôtre, là où vous travaillez déjà :
 | `log_time`      | Déclarer une durée sur une portée, un jour, et facultativement une étape, avec une note       |
 | `update_time`   | Corriger la durée, le jour ou la note d'une de vos entrées, ou la supprimer                   |
 | `get_timesheet` | Votre semaine ou votre mois ; pour le responsable d'un projet, le réel de sa mission au prévu |
+| `submit_timesheet` | Envoyer votre mois (le précédent par défaut) à la validation : ses temps se verrouillent    |
+| `review_timesheet` | Pour un owner : les mois envoyés en attente, puis approuver, ou refuser avec un motif       |
 
 **Dites-le comme vous le diriez.** « 2h30 sur le questionnaire hier » suffit : la
 durée s'écrit « 2h30 », « 2.5h », « 150m » ou « 0.5d », arrondie au quart d'heure
@@ -203,9 +205,9 @@ laisse aucune ligne, il se relit donc plus souvent.
 **Une lecture qui échoue se voit.** Serveur non connecté, réponse illisible : la
 ligne de statut le dit, au lieu d'afficher zéro heure.
 
-## Deux garde-fous sur ce que l'agent écrit
+## Des garde-fous sur ce que l'agent écrit
 
-Le plugin retient deux écritures de votre agent, le temps que vous les voyiez.
+Le plugin retient certaines écritures de votre agent, le temps que vous les voyiez.
 La question s'affiche dans la demande de permission habituelle, avec le motif :
 vous acceptez ou vous refusez, et l'agent reçoit votre réponse.
 
@@ -213,12 +215,15 @@ vous acceptez ou vous refusez, et l'agent reçoit votre réponse.
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `log_time`                       | vous n'avez pas parlé de temps dans votre dernier message, l'entrée dépasse 10 h, la semaine dépasserait 50 h, ou la portée n'est pas celle de la session |
 | `update_step` avec un `assignee` | la personne est déjà au-delà de sa capacité la semaine où l'étape est prévue                                                                              |
+| `submit_timesheet`               | toujours : un mois envoyé se verrouille jusqu'à la décision d'un owner                                                                                    |
+| `review_timesheet` avec une `decision` | toujours : approuver fige le mois et l'envoie en facturation, refuser le rend à la personne avec votre motif                                       |
 
-**Ce sont des règles souples.** Déclarer une longue journée ou confier une étape
+**Les deux premières sont des règles souples.** Déclarer une longue journée ou confier une étape
 à quelqu'un de très chargé peut être voulu : le serveur l'accepte, et le plugin
 ne refuse rien. Il s'assure seulement que vous l'avez vu. Une règle dure, comme
 votre rang sur une portée ou la relecture avant tout envoi au client, reste
-appliquée par le serveur, pour tout le monde.
+appliquée par le serveur, pour tout le monde. Les deux dernières demandent à
+chaque fois : ce sont des gestes qui ne se défont pas sans un owner.
 
 **Une déclaration se fait à votre demande.** Le plugin regarde votre dernier
 message, celui que vous avez tapé, et seulement lui : une notification ou le

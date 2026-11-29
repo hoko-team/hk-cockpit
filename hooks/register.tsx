@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, ToolCallArgs } from 'claude-code'
 
 import type { Charge, Mission, Semaine, VueMission } from '../types'
-import { etapeDesignee, gardeAssignation, gardeTemps } from './garde'
+import { etapeDesignee, gardeAssignation, gardeReleve, gardeTemps } from './garde'
 import { lireCharge, lireMissions, lireSemaine, lundiDe, repartir } from './parse'
 import { rappel } from './rappel'
 import { OUTIL_COCKPIT } from './serveur'
@@ -13,7 +13,7 @@ import { OUTIL_COCKPIT } from './serveur'
  * (`/charge`, `/mission`), et un rappel quand une longue session laisse le jour
  * sans déclaration.
  *
- * Et deux garde-fous sur les écritures du modèle (`garde.ts`) : une
+ * Et des garde-fous sur les écritures du modèle (`garde.ts`) : une
  * déclaration de temps que la personne n'a pas demandée ou qui détonne, une
  * étape confiée à quelqu'un dont la semaine est pleine. Le mod retient l'appel
  * dans la demande de permission habituelle ; la personne tranche.
@@ -235,6 +235,16 @@ async function motifDeGarde($: EngineInterface, outil: string, e: object): Promi
       semaine: etape.due === null ? null : lundiDe(etape.due),
       charge: vue,
     })
+  }
+
+  if (outil === 'submit_timesheet') {
+    return gardeReleve({ outil, mois: champ(e, 'month'), decision: null, motif: null })
+  }
+  if (outil === 'review_timesheet') {
+    const decision = champ(e, 'decision')
+    // Sans décision, l'outil liste les mois en attente : rien ne s'écrit.
+    if (decision === null) return null
+    return gardeReleve({ outil, mois: null, decision, motif: champ(e, 'reason') })
   }
 
   return null

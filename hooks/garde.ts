@@ -176,3 +176,31 @@ export function gardeAssignation(args: {
     `l’échéance (${jj(semaine)}), pour une capacité de ${jours(charge.capacite)} j.`
   )
 }
+
+/**
+ * Envoyer son mois ou trancher celui d'un autre : un geste qui engage.
+ *
+ * Contrairement aux deux gardes ci-dessus, celui-ci **demande toujours**. Un
+ * mois envoyé se verrouille ; un mois approuvé engage la facturation ; un
+ * refus part chez la personne avec son motif. Rien de cela ne se défait sans
+ * un owner, et l'agent ne voit pas ce que la personne relirait avant. `null`
+ * seulement pour la liste des mois en attente, qui n'écrit rien.
+ */
+export function gardeReleve(args: {
+  outil: 'submit_timesheet' | 'review_timesheet'
+  mois: string | null
+  decision: string | null
+  motif: string | null
+}): string {
+  const { outil, mois, decision, motif } = args
+  if (outil === 'submit_timesheet') {
+    return (
+      `Envoyer ${mois === null ? 'le mois précédent' : `le mois « ${mois} »`} à la validation : ` +
+      'ses temps se verrouilleront jusqu’à la décision d’un owner.'
+    )
+  }
+  if (decision === 'reject') {
+    return `Refuser ce relevé et le rendre à la personne, avec le motif « ${motif ?? ''} ».`
+  }
+  return 'Approuver ce relevé : ses temps seront figés, et le mois partira en facturation.'
+}
