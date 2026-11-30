@@ -7,8 +7,8 @@
   },
   "plugins": [
     {
-      "name": "hk-socle",
-      "description": "Le plugin de base de Hoko, à installer avant les plugins métier (hk-mission, hk-commercial, hk-formation). Il déclare le serveur MCP du cockpit, une seule fois pour tous, et porte les gestes du quotidien : s'accueillir (hk-onboard), se mettre au fait d'une portée (hk-brief), consigner une observation (hk-journal), déposer un livrable (hk-livrable), la relecture de style des livrables (hk-relecture-livrable), l'envoi d'un document sur Slack et l'interrogatoire d'un plan. Son mod affiche dans Claude Code le temps de la semaine, la charge et l'avancement des missions, et retient les écritures de l'agent qui méritent un regard. Aucune donnée de l'agence n'y est écrite : tout vient du serveur.",
+      "name": "hk-core",
+      "description": "Le plugin de base de Hoko, à installer avant les plugins métier (hk-mission, hk-commercial, hk-training). Il déclare le serveur MCP du cockpit, une seule fois pour tous, et porte les gestes du quotidien : s'accueillir (hk-onboard), se mettre au fait d'une portée (hk-brief), consigner une observation (hk-journal), déposer un livrable (hk-livrable), la relecture de style des livrables (hk-relecture-livrable), l'envoi d'un document sur Slack et l'interrogatoire d'un plan. Son mod affiche dans Claude Code le temps de la semaine, la charge et l'avancement des missions, et retient les écritures de l'agent qui méritent un regard. Aucune donnée de l'agence n'y est écrite : tout vient du serveur.",
       "source": "./"
     }
   ]

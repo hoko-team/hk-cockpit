@@ -86,7 +86,7 @@ export type VueMission = { portee: string; missions: Mission[] }
 
 declare module 'claude-code' {
   interface PluginState {
-    'hk-socle': {
+    'hk-core': {
       semaine: Semaine | null
       charge: Charge | null
       mission: VueMission | null

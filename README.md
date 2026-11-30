@@ -1,4 +1,4 @@
-# hk-socle
+# hk-core
 
 Le plugin de base de Hoko. Il s'installe avant les plugins métier et porte ce
 qu'ils ont en commun : la connexion au cockpit, les gestes du quotidien à travers
@@ -11,13 +11,13 @@ seule déclaration du serveur, une seule marketplace pour l'équipe.
 | Ce qu'il porte | Rôle |
 | --- | --- |
 | `.mcp.json` | La déclaration du serveur MCP `cockpit`. C'est le seul endroit, dans toute la marketplace, où son adresse est écrite |
-| `/hk-socle:hk-onboard` | Qui vous êtes, ce que vous pouvez voir, la méthode de l'organisation. À lancer en arrivant |
-| `/hk-socle:hk-brief` | Se mettre au fait d'une portée avant d'y travailler : état, journal récent, livrables |
-| `/hk-socle:hk-journal` | Consigner une observation dans le journal d'une portée |
-| `/hk-socle:hk-livrable` | Produire un livrable et le déposer pour relecture |
-| `/hk-socle:hk-relecture-livrable` | Retire d'un livrable les tournures qui sonnent générées par IA, sans toucher au fond. Avec l'argument `consignes`, charge les consignes de rédaction à lire avant d'écrire |
-| `/hk-socle:hk-envoyer-slack` | Envoie un document ou un message à une personne ou un canal Slack, après contrôle d'anonymisation |
-| `/hk-socle:hk-interroger-plan` | Interroge sans relâche sur un plan ou une conception, une question à la fois, jusqu'à une compréhension partagée |
+| `/hk-core:hk-onboard` | Qui vous êtes, ce que vous pouvez voir, la méthode de l'organisation. À lancer en arrivant |
+| `/hk-core:hk-brief` | Se mettre au fait d'une portée avant d'y travailler : état, journal récent, livrables |
+| `/hk-core:hk-journal` | Consigner une observation dans le journal d'une portée |
+| `/hk-core:hk-livrable` | Produire un livrable et le déposer pour relecture |
+| `/hk-core:hk-relecture-livrable` | Retire d'un livrable les tournures qui sonnent générées par IA, sans toucher au fond. Avec l'argument `consignes`, charge les consignes de rédaction à lire avant d'écrire |
+| `/hk-core:hk-envoyer-slack` | Envoie un document ou un message à une personne ou un canal Slack, après contrôle d'anonymisation |
+| `/hk-core:hk-interroger-plan` | Interroge sans relâche sur un plan ou une conception, une question à la fois, jusqu'à une compréhension partagée |
 | `hooks/` (le mod) | Temps de la semaine en ligne de statut, `/temps`, `/charge`, `/mission`, rappel de déclaration, propositions de temps du travail avec l'agent, garde-fous sur les écritures de l'agent (temps, assignation, relevé mensuel) |
 | `POSTURE.md` | Comment se comporter avec l'outil, lu par les quatre gestes du cockpit. Rien sur l'organisation |
 
@@ -27,11 +27,11 @@ Pour l'équipe, qui a accès au GitHub de Hoko :
 
 ```bash
 claude plugin marketplace add hoko-team/hoko-plugins
-claude plugin install hk-socle@hoko
+claude plugin install hk-core@hoko
 ```
 
 Puis les plugins de votre métier : `hk-mission@hoko` pour les missions,
-`hk-commercial@hoko` pour l'avant-vente, `hk-formation@hoko` pour les formations.
+`hk-commercial@hoko` pour l'avant-vente, `hk-training@hoko` pour les formations.
 Ils passent tous par le serveur que ce plugin déclare, et aucun ne le redéclare :
 un poste n'a qu'une connexion au cockpit, quel que soit le nombre de plugins.
 
@@ -41,7 +41,7 @@ ses évaluations.
 
 ```bash
 claude plugin marketplace add hoko-team/hk-cockpit
-claude plugin install hk-socle@hk-cockpit
+claude plugin install hk-core@hk-cockpit
 ```
 
 N'installez pas les deux : vous auriez deux connexions au même serveur. Un poste
@@ -51,7 +51,7 @@ uninstall hk-cockpit`).
 Redémarrez Claude Code, puis vérifiez :
 
 ```bash
-claude plugin details hk-socle
+claude plugin details hk-core
 ```
 
 L'inventaire doit annoncer sept skills, un module de hooks et un serveur MCP
@@ -72,7 +72,7 @@ claude mcp login cockpit --no-browser
 claude mcp logout cockpit
 ```
 
-Puis `/hk-socle:hk-onboard` : votre nom, votre organisation, vos portées avec le
+Puis `/hk-core:hk-onboard` : votre nom, votre organisation, vos portées avec le
 rang atteint sur chacune, et la méthode de l'organisation. Si la liste de vos
 portées revient vide, l'installation est réussie et il vous manque une
 autorisation : demandez-la à un administrateur du cockpit.
@@ -284,7 +284,7 @@ en réenregistrant le client. Si le tour échoue quand même, `claude mcp logout
 cockpit` puis `claude mcp login cockpit` repartent d'un enregistrement propre.
 
 **Le serveur répond, mais vous ne voyez rien.** Vérifiez la liste de vos portées
-avec `/hk-socle:hk-onboard`. Une autorisation a une échéance : passée cette
+avec `/hk-core:hk-onboard`. Une autorisation a une échéance : passée cette
 date, la portée disparaît de la liste, sans autre signal.
 
 **Un appel est refusé.** Le motif est rendu en clair. `SCOPE_PATH_DENIED` veut
@@ -308,7 +308,7 @@ détecteur mesure de nouveau.
 
 - `references/ecrire-un-livrable.md` : les consignes à lire **avant** de
   rédiger. Les skills de rédaction de `hk-mission`, `hk-commercial` et
-  `hk-formation` les chargent par `/hk-socle:hk-relecture-livrable consignes`.
+  `hk-training` les chargent par `/hk-core:hk-relecture-livrable consignes`.
 - `references/grille-livrables.md` : la grille de relecture, sourcée.
 - `scripts/detecter_signatures.py` : le détecteur, en Python sans dépendance.
 
@@ -336,8 +336,8 @@ claude plugin validate .
 
 ```bash
 claude plugin marketplace update hoko
-claude plugin update hk-socle
-claude plugin uninstall hk-socle
+claude plugin update hk-core
+claude plugin uninstall hk-core
 ```
 
 La première commande rafraîchit la source, la deuxième rapatrie la version
